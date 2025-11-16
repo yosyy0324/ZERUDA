@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ゼルダの伝説〜ファースト オブ アドベンチャー〜</title>
+<style>
+  body { margin:0; background:#000; overflow:hidden; }
+  canvas { display:block; margin:0 auto; background:#77cc77; }
+  #ui { position:absolute; top:10px; left:10px; color:white; font-family:sans-serif; }
+</style>
+</head>
+<body>
+<div id="ui">
+  HP: <span id="hp">20</span>/20<br>
+  G: <span id="gold">0</span>
+</div>
+<canvas id="game" width="512" height="512"></canvas>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+const TILE = 16; // ドットサイズ
+let keys = {};
+let player = {x: 16, y: 16, hp:20, gold:0};
+let swordAttack = false;
+let attackFrames = 0;
+
+// 雑魚敵サンプル
+let enemies = [
+  {x: 100, y: 100, hp:10, alive:true}
+];
+
+// キー操作
+document.addEventListener('keydown', e => keys[e.key] = true);
+document.addEventListener('keyup', e => keys[e.key] = false);
+
+// ゲームループ
+function loop(){
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// 更新
+function update(){
+  // 移動
+  if(keys['ArrowUp']) player.y -= 2;
+  if(keys['ArrowDown']) player.y += 2;
+  if(keys['ArrowLeft']) player.x -= 2;
+  if(keys['ArrowRight']) player.x += 2;
+
+  // 剣攻撃
+  if(keys['z'] && !swordAttack){
+    swordAttack = true;
+    attackFrames = 5;
+    enemies.forEach(e=>{
+      if(e.alive && Math.abs(player.x-e.x)<=16 && Math.abs(player.y-e.y)<=16){
+        e.hp -= 4;
+        if(e.hp<=0) { e.alive=false; player.gold += 10; }
+      }
+    });
+  }
+
+  if(swordAttack){
+    attackFrames--;
+    if(attackFrames<=0) swordAttack = false;
+  }
+
+  // HP/G表示更新
+  document.getElementById('hp').textContent = player.hp;
+  document.getElementById('gold').textContent = player.gold;
+}
+
+// 描画
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // 背景
+  ctx.fillStyle="#77cc77";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // プレイヤー
+  ctx.fillStyle="#00ff00";
+  ctx.fillRect(player.x, player.y, TILE, TILE);
+
+  // 雑魚敵
+  enemies.forEach(e=>{
+    if(e.alive){
+      ctx.fillStyle="#ff0000";
+      ctx.fillRect(e.x, e.y, TILE, TILE);
+    }
+  });
+
+  // 攻撃エフェクト
+  if(swordAttack){
+    ctx.fillStyle="#ffffff";
+    ctx.fillRect(player.x, player.y-TILE, TILE, TILE); // 上方向例
+  }
+}
+
+loop();
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ゼルダの伝説〜ファースト オブ アドベンチャー〜</title>
+<style>
+  body { margin:0; background:#000; overflow:hidden; }
+  canvas { display:block; margin:0 auto; background:#77cc77; }
+  #ui { position:absolute; top:10px; left:10px; color:white; font-family:sans-serif; }
+</style>
+</head>
+<body>
+<div id="ui">
+  HP: <span id="hp">20</span>/20<br>
+  G: <span id="gold">0</span>
+</div>
+<canvas id="game" width="512" height="512"></canvas>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+const TILE = 16;
+let keys = {};
+let player = {x: 16, y: 16, hp:20, gold:0};
+let swordAttack = false;
+let attackFrames = 0;
+
+// 雑魚敵の色・強さ・ドロップG設定
+const enemyColors = {
+  "red": {hp:10, atk:2, g:10, color:"#ff0000"},
+  "blue": {hp:18, atk:3, g:25, color:"#0000ff"},
+  "black": {hp:32, atk:5, g:50, color:"#000000"},
+  "white": {hp:57, atk:9, g:75, color:"#ffffff"}
+};
+
+// 複数雑魚敵配置
+let enemies = [
+  {x:100, y:100, type:"red", hp:enemyColors.red.hp, alive:true},
+  {x:150, y:120, type:"blue", hp:enemyColors.blue.hp, alive:true},
+  {x:200, y:200, type:"black", hp:enemyColors.black.hp, alive:true},
+  {x:250, y:250, type:"white", hp:enemyColors.white.hp, alive:true}
+];
+
+// キー操作
+document.addEventListener('keydown', e => keys[e.key] = true);
+document.addEventListener('keyup', e => keys[e.key] = false);
+
+// ゲームループ
+function loop(){
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// 更新
+function update(){
+  // 移動
+  if(keys['ArrowUp']) player.y -= 2;
+  if(keys['ArrowDown']) player.y += 2;
+  if(keys['ArrowLeft']) player.x -= 2;
+  if(keys['ArrowRight']) player.x += 2;
+
+  // 剣攻撃
+  if(keys['z'] && !swordAttack){
+    swordAttack = true;
+    attackFrames = 5;
+    enemies.forEach(e=>{
+      if(e.alive && Math.abs(player.x-e.x)<=16 && Math.abs(player.y-e.y)<=16){
+        e.hp -= 4; // プレイヤー攻撃力4
+        if(e.hp<=0) { 
+          e.alive=false; 
+          player.gold += enemyColors[e.type].g; 
+        }
+      }
+    });
+  }
+
+  if(swordAttack){
+    attackFrames--;
+    if(attackFrames<=0) swordAttack = false;
+  }
+
+  // HP/G表示更新
+  document.getElementById('hp').textContent = player.hp;
+  document.getElementById('gold').textContent = player.gold;
+}
+
+// 描画
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // 背景
+  ctx.fillStyle="#77cc77";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // プレイヤー
+  ctx.fillStyle="#00ff00";
+  ctx.fillRect(player.x, player.y, TILE, TILE);
+
+  // 雑魚敵
+  enemies.forEach(e=>{
+    if(e.alive){
+      ctx.fillStyle = enemyColors[e.type].color;
+      ctx.fillRect(e.x, e.y, TILE, TILE);
+    }
+  });
+
+  // 攻撃エフェクト（上方向例）
+  if(swordAttack){
+    ctx.fillStyle="#ffffff";
+    ctx.fillRect(player.x, player.y-TILE, TILE, TILE);
+  }
+}
+
+loop();
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ゼルダの伝説〜ファースト オブ アドベンチャー〜</title>
+<style>
+  body { margin:0; background:#000; overflow:hidden; }
+  canvas { display:block; margin:0 auto; background:#77cc77; }
+  #ui { position:absolute; top:10px; left:10px; color:white; font-family:sans-serif; }
+</style>
+</head>
+<body>
+<div id="ui">
+  HP: <span id="hp">20</span>/20<br>
+  G: <span id="gold">0</span>
+</div>
+<canvas id="game" width="512" height="512"></canvas>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+const TILE = 16;
+let keys = {};
+let player = {x:16, y:16, hp:20, gold:0, equip:{sword:false, head:false, body:false, foot:false}};
+let swordAttack = false;
+let attackFrames = 0;
+
+// 雑魚敵の色・強さ・ドロップG設定
+const enemyColors = {
+  "red": {hp:10, atk:2, g:10, color:"#ff0000"},
+  "blue": {hp:18, atk:3, g:25, color:"#0000ff"},
+  "black": {hp:32, atk:5, g:50, color:"#000000"},
+  "white": {hp:57, atk:9, g:75, color:"#ffffff"}
+};
+
+// 複数雑魚敵配置
+let enemies = [
+  {x:100, y:100, type:"red", hp:enemyColors.red.hp, alive:true},
+  {x:150, y:120, type:"blue", hp:enemyColors.blue.hp, alive:true},
+  {x:200, y:200, type:"black", hp:enemyColors.black.hp, alive:true},
+  {x:250, y:250, type:"white", hp:enemyColors.white.hp, alive:true}
+];
+
+// 宝箱配置
+let chests = [
+  {x:300, y:100, item:"回復薬", taken:false},
+  {x:350, y:200, item:"光の剣", taken:false}
+];
+
+// キー操作
+document.addEventListener('keydown', e => keys[e.key] = true);
+document.addEventListener('keyup', e => keys[e.key] = false);
+
+// ゲームループ
+function loop(){
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// 更新
+function update(){
+  // 移動
+  if(keys['ArrowUp']) player.y -= 2;
+  if(keys['ArrowDown']) player.y += 2;
+  if(keys['ArrowLeft']) player.x -= 2;
+  if(keys['ArrowRight']) player.x += 2;
+
+  // 剣攻撃
+  if(keys['z'] && !swordAttack){
+    swordAttack = true;
+    attackFrames = 5;
+    // 攻撃範囲判定（装備有無で凸形2×1＋左右1マス）
+    let atkRange = [];
+    if(player.equip.sword){
+      // 装備時凸形
+      atkRange.push({x:player.x+TILE, y:player.y}); // 前
+      atkRange.push({x:player.x+TILE, y:player.y-TILE}); // 前上
+      atkRange.push({x:player.x+TILE, y:player.y+TILE}); // 前下
+    } else {
+      // 未装備時1マス前
+      atkRange.push({x:player.x+TILE, y:player.y});
+    }
+    // 攻撃判定
+    enemies.forEach(e=>{
+      if(e.alive){
+        for(let r of atkRange){
+          if(Math.abs(e.x-r.x)<=0 && Math.abs(e.y-r.y)<=0){
+            e.hp -= 4; // プレイヤー攻撃力
+            if(e.hp<=0){ e.alive=false; player.gold += enemyColors[e.type].g; }
+          }
+        }
+      }
+    });
+  }
+
+  if(swordAttack){
+    attackFrames--;
+    if(attackFrames<=0) swordAttack = false;
+  }
+
+  // 宝箱取得
+  chests.forEach(c=>{
+    if(!c.taken && Math.abs(player.x-c.x)<=16 && Math.abs(player.y-c.y)<=16 && keys['x']){
+      c.taken=true;
+      if(c.item=="回復薬") player.hp = Math.min(player.hp+10, 20);
+      if(c.item=="光の剣") player.equip.sword=true;
+      // HP/G表示更新
+      document.getElementById('hp').textContent = player.hp;
+      document.getElementById('gold').textContent = player.gold;
+      alert(c.item + "を手に入れた！");
+    }
+  });
+
+  // HP/G表示更新
+  document.getElementById('hp').textContent = player.hp;
+  document.getElementById('gold').textContent = player.gold;
+}
+
+// 描画
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // 背景
+  ctx.fillStyle="#77cc77";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // プレイヤー
+  ctx.fillStyle="#00ff00";
+  ctx.fillRect(player.x, player.y, TILE, TILE);
+
+  // 雑魚敵
+  enemies.forEach(e=>{
+    if(e.alive){
+      ctx.fillStyle = enemyColors[e.type].color;
+      ctx.fillRect(e.x, e.y, TILE, TILE);
+    }
+  });
+
+  // 宝箱
+  chests.forEach(c=>{
+    if(!c.taken){
+      ctx.fillStyle="#ffff00";
+      ctx.fillRect(c.x, c.y, TILE, TILE);
+    }
+  });
+
+  // 攻撃エフェクト（前方向）
+  if(swordAttack){
+    ctx.fillStyle="#ffffff";
+    ctx.fillRect(player.x+TILE, player.y, TILE, TILE);
+    if(player.equip.sword){
+      ctx.fillRect(player.x+TILE, player.y-TILE, TILE, TILE);
+      ctx.fillRect(player.x+TILE, player.y+TILE, TILE, TILE);
+    }
+  }
+}
+
+loop();
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ゼルダの伝説〜ファースト オブ アドベンチャー〜</title>
+<style>
+  body { margin:0; background:#000; overflow:hidden; }
+  canvas { display:block; margin:0 auto; background:#77cc77; }
+  #ui { position:absolute; top:10px; left:10px; color:white; font-family:sans-serif; }
+  #hpbar { position:absolute; top:10px; left:200px; color:white; font-family:sans-serif; }
+</style>
+</head>
+<body>
+<div id="ui">
+  HP: <span id="hp">20</span>/20<br>
+  G: <span id="gold">0</span>
+</div>
+<div id="hpbar"></div>
+<canvas id="game" width="512" height="512"></canvas>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+const TILE = 16;
+let keys = {};
+let player = {x:16, y:16, hp:20, maxHp:20, gold:0, equip:{sword:false}, attack:4};
+let swordAttack = false;
+let attackFrames = 0;
+let currentBoss = null;
+
+// 雑魚敵
+const enemyColors = {
+  "red": {hp:10, atk:2, g:10, color:"#ff0000"},
+  "blue": {hp:18, atk:3, g:25, color:"#0000ff"},
+  "black": {hp:32, atk:5, g:50, color:"#000000"},
+  "white": {hp:57, atk:9, g:75, color:"#ffffff"}
+};
+
+let enemies = [
+  {x:100, y:100, type:"red", hp:enemyColors.red.hp, alive:true},
+  {x:150, y:120, type:"blue", hp:enemyColors.blue.hp, alive:true},
+  {x:200, y:200, type:"black", hp:enemyColors.black.hp, alive:true},
+  {x:250, y:250, type:"white", hp:enemyColors.white.hp, alive:true}
+];
+
+// 宝箱
+let chests = [
+  {x:300, y:100, item:"回復薬", taken:false},
+  {x:350, y:200, item:"光の剣", taken:false}
+];
+
+// ダンジョン入り口
+let dungeonEntrances = [
+  {x:400, y:50, type:"dungeon", entered:false},
+  {x:450, y:150, type:"story", entered:false},
+  {x:500, y:500, type:"final", entered:false}
+];
+
+// ボスサンプル
+let bosses = {
+  "mid": {name:"イワロック", hp:250, atk:5, alive:true},
+  "story1": {name:"炎カースガノン", hp:500, atk:8, alive:true},
+  "final": {name:"ガノン王", hp:1200, atk:9, alive:true}
+};
+
+// キー操作
+document.addEventListener('keydown', e => keys[e.key] = true);
+document.addEventListener('keyup', e => keys[e.key] = false);
+
+// ゲームループ
+function loop(){
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// 更新
+function update(){
+  // 移動
+  if(keys['ArrowUp']) player.y -= 2;
+  if(keys['ArrowDown']) player.y += 2;
+  if(keys['ArrowLeft']) player.x -= 2;
+  if(keys['ArrowRight']) player.x += 2;
+
+  // 剣攻撃
+  if(keys['z'] && !swordAttack){
+    swordAttack = true;
+    attackFrames = 5;
+    let atkRange = [];
+    if(player.equip.sword){
+      atkRange.push({x:player.x+TILE, y:player.y});
+      atkRange.push({x:player.x+TILE, y:player.y-TILE});
+      atkRange.push({x:player.x+TILE, y:player.y+TILE});
+    } else {
+      atkRange.push({x:player.x+TILE, y:player.y});
+    }
+    enemies.forEach(e=>{
+      if(e.alive){
+        for(let r of atkRange){
+          if(Math.abs(e.x-r.x)<=0 && Math.abs(e.y-r.y)<=0){
+            e.hp -= player.attack;
+            if(e.hp<=0){ e.alive=false; player.gold += enemyColors[e.type].g; }
+          }
+        }
+      }
+    });
+    if(currentBoss && currentBoss.alive){
+      for(let r of atkRange){
+        if(Math.abs(currentBoss.x-r.x)<=TILE && Math.abs(currentBoss.y-r.y)<=TILE){
+          currentBoss.hp -= player.attack;
+          if(currentBoss.hp<=0){ currentBoss.alive=false; alert(currentBoss.name+"を倒した！"); currentBoss=null; }
+        }
+      }
+    }
+  }
+
+  if(swordAttack){
+    attackFrames--;
+    if(attackFrames<=0) swordAttack = false;
+  }
+
+  // 宝箱取得
+  chests.forEach(c=>{
+    if(!c.taken && Math.abs(player.x-c.x)<=16 && Math.abs(player.y-c.y)<=16 && keys['x']){
+      c.taken=true;
+      if(c.item=="回復薬") player.hp = Math.min(player.hp+10, player.maxHp);
+      if(c.item=="光の剣") player.equip.sword=true;
+      document.getElementById('hp').textContent = player.hp;
+      document.getElementById('gold').textContent = player.gold;
+      alert(c.item + "を手に入れた！");
+    }
+  });
+
+  // ダンジョン入場
+  dungeonEntrances.forEach(d=>{
+    if(!d.entered && Math.abs(player.x-d.x)<=16 && Math.abs(player.y-d.y)<=16 && keys['x']){
+      d.entered=true;
+      if(d.type=="dungeon") currentBoss={...bosses.mid, x:250, y:250};
+      if(d.type=="story") currentBoss={...bosses.story1, x:250, y:250};
+      if(d.type=="final") currentBoss={...bosses.final, x:250, y:250};
+      alert("ダンジョンに入った！");
+    }
+  });
+
+  // HP/G表示更新
+  document.getElementById('hp').textContent = player.hp;
+  document.getElementById('gold').textContent = player.gold;
+
+  // ボスHPバー更新
+  if(currentBoss){
+    document.getElementById('hpbar').innerHTML = currentBoss.name + " HP: " + currentBoss.hp;
+  } else {
+    document.getElementById('hpbar').innerHTML = "";
+  }
+}
+
+// 描画
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // 背景
+  ctx.fillStyle="#77cc77";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // プレイヤー
+  ctx.fillStyle="#00ff00";
+  ctx.fillRect(player.x, player.y, TILE, TILE);
+
+  // 雑魚敵
+  enemies.forEach(e=>{
+    if(e.alive){
+      ctx.fillStyle = enemyColors[e.type].color;
+      ctx.fillRect(e.x, e.y, TILE, TILE);
+    }
+  });
+
+  // 宝箱
+  chests.forEach(c=>{
+    if(!c.taken){
+      ctx.fillStyle="#ffff00";
+      ctx.fillRect(c.x, c.y, TILE, TILE);
+    }
+  });
+
+  // ダンジョン入り口
+  dungeonEntrances.forEach(d=>{
+    if(!d.entered){
+      ctx.fillStyle="#9900ff";
+      ctx.fillRect(d.x, d.y, TILE, TILE);
+    }
+  });
+
+  // ボス描画
+  if(currentBoss && currentBoss.alive){
+    ctx.fillStyle="#ff8800";
+    ctx.fillRect(currentBoss.x, currentBoss.y, TILE*2, TILE*2);
+  }
+
+  // 攻撃エフェクト
+  if(swordAttack){
+    ctx.fillStyle="#ffffff";
+    ctx.fillRect(player.x+TILE, player.y, TILE, TILE);
+    if(player.equip.sword){
+      ctx.fillRect(player.x+TILE, player.y-TILE, TILE, TILE);
+      ctx.fillRect(player.x+TILE, player.y+TILE, TILE, TILE);
+    }
+  }
+}
+
+loop();
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ゼルダの伝説〜ファースト オブ アドベンチャー〜</title>
+<style>
+  body { margin:0; background:#000; overflow:hidden; }
+  canvas { display:block; margin:0 auto; background:#77cc77; }
+  #ui { position:absolute; top:10px; left:10px; color:white; font-family:sans-serif; }
+  #hpbar { position:absolute; top:10px; left:200px; color:white; font-family:sans-serif; }
+</style>
+</head>
+<body>
+<div id="ui">
+  HP: <span id="hp">20</span>/20<br>
+  G: <span id="gold">0</span>
+</div>
+<div id="hpbar"></div>
+<canvas id="game" width="512" height="512"></canvas>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+const TILE = 16;
+let keys = {};
+let player = {x:16, y:16, hp:20, maxHp:20, gold:0, equip:{sword:false}, attack:4};
+let swordAttack = false;
+let attackFrames = 0;
+let currentBoss = null;
+let bossPhase = 0; // 1,2,3
+
+// 雑魚敵
+const enemyColors = {
+  "red": {hp:10, atk:2, g:10, color:"#ff0000"},
+  "blue": {hp:18, atk:3, g:25, color:"#0000ff"},
+  "black": {hp:32, atk:5, g:50, color:"#000000"},
+  "white": {hp:57, atk:9, g:75, color:"#ffffff"}
+};
+
+let enemies = [
+  {x:100, y:100, type:"red", hp:enemyColors.red.hp, alive:true},
+  {x:150, y:120, type:"blue", hp:enemyColors.blue.hp, alive:true},
+  {x:200, y:200, type:"black", hp:enemyColors.black.hp, alive:true},
+  {x:250, y:250, type:"white", hp:enemyColors.white.hp, alive:true}
+];
+
+// 宝箱
+let chests = [
+  {x:300, y:100, item:"回復薬", taken:false},
+  {x:350, y:200, item:"光の剣", taken:false}
+];
+
+// ダンジョン入り口
+let dungeonEntrances = [
+  {x:400, y:50, type:"dungeon", entered:false},
+  {x:450, y:150, type:"story", entered:false},
+  {x:500, y:500, type:"final", entered:false}
+];
+
+// ボス
+let bosses = {
+  "mid": {name:"イワロック", hp:250, atk:5, alive:true},
+  "story1": {name:"炎カースガノン", hp:500, atk:8, alive:true, timer:0},
+  "final": {name:"ガノン王", hp:1200, atk:9, alive:true, timer:0}
+};
+
+// キー操作
+document.addEventListener('keydown', e => keys[e.key] = true);
+document.addEventListener('keyup', e => keys[e.key] = false);
+
+// ゲームループ
+function loop(){
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// 更新
+function update(){
+  // 移動
+  if(keys['ArrowUp']) player.y -= 2;
+  if(keys['ArrowDown']) player.y += 2;
+  if(keys['ArrowLeft']) player.x -= 2;
+  if(keys['ArrowRight']) player.x += 2;
+
+  // 剣攻撃
+  if(keys['z'] && !swordAttack){
+    swordAttack = true;
+    attackFrames = 5;
+    let atkRange = [];
+    if(player.equip.sword){
+      atkRange.push({x:player.x+TILE, y:player.y});
+      atkRange.push({x:player.x+TILE, y:player.y-TILE});
+      atkRange.push({x:player.x+TILE, y:player.y+TILE});
+    } else {
+      atkRange.push({x:player.x+TILE, y:player.y});
+    }
+    // 雑魚判定
+    enemies.forEach(e=>{
+      if(e.alive){
+        for(let r of atkRange){
+          if(Math.abs(e.x-r.x)<=0 && Math.abs(e.y-r.y)<=0){
+            e.hp -= player.attack;
+            if(e.hp<=0){ e.alive=false; player.gold += enemyColors[e.type].g; }
+          }
+        }
+      }
+    });
+    // ボス判定
+    if(currentBoss && currentBoss.alive){
+      for(let r of atkRange){
+        if(Math.abs(currentBoss.x-r.x)<=TILE*2 && Math.abs(currentBoss.y-r.y)<=TILE*2){
+          currentBoss.hp -= player.attack;
+          if(currentBoss.hp<=0){ currentBoss.alive=false; alert(currentBoss.name+"を倒した！"); currentBoss=null; }
+        }
+      }
+    }
+  }
+
+  if(swordAttack){
+    attackFrames--;
+    if(attackFrames<=0) swordAttack = false;
+  }
+
+  // 宝箱取得
+  chests.forEach(c=>{
+    if(!c.taken && Math.abs(player.x-c.x)<=16 && Math.abs(player.y-c.y)<=16 && keys['x']){
+      c.taken=true;
+      if(c.item=="回復薬") player.hp = Math.min(player.hp+10, player.maxHp);
+      if(c.item=="光の剣") player.equip.sword=true;
+      document.getElementById('hp').textContent = player.hp;
+      document.getElementById('gold').textContent = player.gold;
+      alert(c.item + "を手に入れた！");
+    }
+  });
+
+  // ダンジョン入場
+  dungeonEntrances.forEach(d=>{
+    if(!d.entered && Math.abs(player.x-d.x)<=16 && Math.abs(player.y-d.y)<=16 && keys['x']){
+      d.entered=true;
+      if(d.type=="dungeon") currentBoss={...bosses.mid, x:250, y:250};
+      if(d.type=="story") currentBoss={...bosses.story1, x:250, y:250};
+      if(d.type=="final") currentBoss={...bosses.final, x:250, y:250};
+      alert("ダンジョンに入った！");
+    }
+  });
+
+  // ストーリーボス特殊攻撃（炎の残像）
+  if(currentBoss && currentBoss.name=="炎カースガノン" && currentBoss.alive){
+    currentBoss.timer++;
+    if(currentBoss.timer%120===0){ // 2秒ごとに炎
+      if(Math.abs(player.x-currentBoss.x)<64 && Math.abs(player.y-currentBoss.y)<64){
+        player.hp -= currentBoss.atk;
+      }
+    }
+  }
+
+  // ラスボス360°ビーム（簡易演出）
+  if(currentBoss && currentBoss.name=="ガノン王" && currentBoss.alive){
+    currentBoss.timer++;
+    if(currentBoss.timer%600===0){ // 10秒に1回
+      // プレイヤーが中心に近いとHP半分減少（簡易表現）
+      if(Math.abs(player.x-currentBoss.x)<32 && Math.abs(player.y-currentBoss.y)<32){
+        player.hp -= 10;
+        alert("光ビームに当たった！");
+      }
+    }
+  }
+
+  // HP/G表示更新
+  document.getElementById('hp').textContent = player.hp;
+  document.getElementById('gold').textContent = player.gold;
+
+  // ボスHPバー更新
+  if(currentBoss){
+    document.getElementById('hpbar').innerHTML = currentBoss.name + " HP: " + currentBoss.hp;
+  } else {
+    document.getElementById('hpbar').innerHTML = "";
+  }
+}
+
+// 描画
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // 背景
+  ctx.fillStyle="#77cc77";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // プレイヤー
+  ctx.fillStyle="#00ff00";
+  ctx.fillRect(player.x, player.y, TILE, TILE);
+
+  // 雑魚敵
+  enemies.forEach(e=>{
+    if(e.alive){
+      ctx.fillStyle = enemyColors[e.type].color;
+      ctx.fillRect(e.x, e.y, TILE, TILE);
+    }
+  });
+
+  // 宝箱
+  chests.forEach(c=>{
+    if(!c.taken){
+      ctx.fillStyle="#ffff00";
+      ctx.fillRect(c.x, c.y, TILE, TILE);
+    }
+  });
+
+  // ダンジョン入り口
+  dungeonEntrances.forEach(d=>{
+    if(!d.entered){
+      ctx.fillStyle="#9900ff";
+      ctx.fillRect(d.x, d.y, TILE, TILE);
+    }
+  });
+
+  // ボス描画
+  if(currentBoss && currentBoss.alive){
+    ctx.fillStyle="#ff8800";
+    ctx.fillRect(currentBoss.x, currentBoss.y, TILE*2, TILE*2);
+  }
+
+  // 攻撃エフェクト
+  if(swordAttack){
+    ctx.fillStyle="#ffffff";
+    ctx.fillRect(player.x+TILE, player.y, TILE, TILE);
+    if(player.equip.sword){
+      ctx.fillRect(player.x+TILE, player.y-TILE, TILE, TILE);
+      ctx.fillRect(player.x+TILE, player.y+TILE, TILE, TILE);
+    }
+  }
+}
+
+loop();
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ゼルダの伝説〜ファースト オブ アドベンチャー〜</title>
+<style>
+body{margin:0;overflow:hidden;background:#000;font-family:sans-serif;}
+canvas{display:block;margin:0 auto;background:#77cc77;}
+#ui{position:absolute;top:10px;left:10px;color:white;}
+#hpbar{position:absolute;top:10px;left:200px;color:white;}
+</style>
+</head>
+<body>
+<div id="ui">
+HP: <span id="hp">20</span>/<span id="maxHp">20</span><br>
+G: <span id="gold">0</span><br>
+剣: <span id="swordEquip">なし</span>
+</div>
+<div id="hpbar"></div>
+<canvas id="game" width="512" height="512"></canvas>
+<script>
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+
+const TILE=16;
+let keys={},facing="right";
+let player={x:16,y:16,hp:20,maxHp:20,gold:0,attack:4,equip:{sword:false}};
+let swordAttack=false,attackFrames=0;
+let arrows=[],currentBoss=null;
+
+// マップ障害物（壁）
+let walls=[
+  {x:64,y:64},{x:80,y:64},{x:96,y:64},{x:112,y:64},
+  {x:64,y:80},{x:64,y:96}
+];
+
+// 雑魚敵
+const enemyColors={"red":{hp:10,atk:2,g:10,color:"#f00"},"blue":{hp:18,atk:3,g:25,color:"#00f"},"black":{hp:32,atk:5,g:50,color:"#000"},"white":{hp:57,atk:9,g:75,color:"#fff"}};
+let enemies=[{x:100,y:100,type:"red",hp:enemyColors.red.hp,alive:true}];
+
+// 宝箱
+let chests=[{x:150,y:150,item:"光の剣",taken:false},{x:200,y:200,item:"回復薬",taken:false}];
+
+// ダンジョン入り口
+let dungeonEntrances=[{x:300,y:50,type:"dungeon",entered:false},{x:400,y:100,type:"story",entered:false},{x:500,y:500,type:"final",entered:false}];
+
+// ボス
+let bosses={"mid":{name:"イワロック",hp:250,atk:5,alive:true,x:250,y:250},
+            "story1":{name:"炎カースガノン",hp:500,atk:8,alive:true,x:250,y:250,timer:0},
+            "final":{name:"ガノン王",hp:1200,atk:9,alive:true,x:250,y:250,timer:0}};
+
+document.addEventListener('keydown',e=>{keys[e.key]=true;
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){
+    if(e.key=="ArrowUp") facing="up";
+    if(e.key=="ArrowDown") facing="down";
+    if(e.key=="ArrowLeft") facing="left";
+    if(e.key=="ArrowRight") facing="right";
+  }
+});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+
+function loop(){update();draw();requestAnimationFrame(loop);}
+
+function collide(x,y){for(let w of walls){if(x==w.x&&y==w.y)return true;}return false;}
+
+function update(){
+  // 移動
+  let nx=player.x,ny=player.y;
+  if(keys['ArrowUp']) ny-=2;
+  if(keys['ArrowDown']) ny+=2;
+  if(keys['ArrowLeft']) nx-=2;
+  if(keys['ArrowRight']) nx+=2;
+  if(!collide(nx,ny)){player.x=nx;player.y=ny;}
+
+  // 剣攻撃
+  if(keys['z']&&!swordAttack){
+    swordAttack=true;attackFrames=5;
+    let atkRange=[];
+    if(player.equip.sword){
+      atkRange.push({x:player.x+TILE,y:player.y});
+      atkRange.push({x:player.x+TILE,y:player.y-TILE});
+      atkRange.push({x:player.x+TILE,y:player.y+TILE});
+    }else atkRange.push({x:player.x+TILE,y:player.y});
+    enemies.forEach(e=>{if(e.alive){for(let r of atkRange){if(Math.abs(e.x-r.x)<=0&&Math.abs(e.y-r.y)<=0){e.hp-=player.attack;if(e.hp<=0){e.alive=false;player.gold+=enemyColors[e.type].g;}}}}});
+    if(currentBoss&&currentBoss.alive){for(let r of atkRange){if(Math.abs(currentBoss.x-r.x)<=TILE*2&&Math.abs(currentBoss.y-r.y)<=TILE*2){currentBoss.hp-=player.attack;if(currentBoss.hp<=0){currentBoss.alive=false;alert(currentBoss.name+"を倒した！");currentBoss=null;}}}}
+  }
+  if(swordAttack){attackFrames--;if(attackFrames<=0)swordAttack=false;}
+
+  // 弓攻撃
+  if(keys['x']){
+    if(arrows.length<5){
+      let dx=0,dy=0;
+      if(facing=="up") dy=-4;
+      if(facing=="down") dy=4;
+      if(facing=="left") dx=-4;
+      if(facing=="right") dx=4;
+      arrows.push({x:player.x,y:player.y,dx:dx,dy:dy});
+    }
+    keys['x']=false;
+  }
+
+  // 矢判定
+  arrows.forEach((a,i)=>{
+    a.x+=a.dx;a.y+=a.dy;
+    if(a.x<0||a.y<0||a.x>512||a.y>512){arrows.splice(i,1);return;}
+    enemies.forEach(e=>{if(e.alive&&Math.abs(a.x-e.x)<TILE&&Math.abs(a.y-e.y)<TILE){e.hp-=player.attack;if(e.hp<=0){e.alive=false;player.gold+=enemyColors[e.type].g;}arrows.splice(i,1);}});
+    if(currentBoss&&currentBoss.alive&&Math.abs(a.x-currentBoss.x)<TILE*2&&Math.abs(a.y-currentBoss.y)<TILE*2){currentBoss.hp-=player.attack;if(currentBoss.hp<=0){currentBoss.alive=false;alert(currentBoss.name+"を倒した！");currentBoss=null;}arrows.splice(i,1);}
+  });
+
+  // 宝箱取得
+  chests.forEach(c=>{if(!c.taken&&Math.abs(player.x-c.x)<=16&&Math.abs(player.y-c.y)<=16&&keys['c']){c.taken=true;if(c.item=="回復薬")player.hp=Math.min(player.hp+10,player.maxHp);if(c.item=="光の剣"){player.equip.sword=true;document.getElementById('swordEquip').textContent="装備中";}alert(c.item+"を手に入れた！");}});
+
+  // ダンジョン入場
+  dungeonEntrances.forEach(d=>{if(!d.entered&&Math.abs(player.x-d.x)<=16&&Math.abs(player.y-d.y)<=16&&keys['c']){d.entered=true;if(d.type=="dungeon")currentBoss={...bosses.mid};if(d.type=="story")currentBoss={...bosses.story1};if(d.type=="final")currentBoss={...bosses.final};alert("ダンジョンに入った！");}});
+
+  // HP/G表示
+  document.getElementById('hp').textContent=player.hp;
+  document.getElementById('maxHp').textContent=player.maxHp;
+  document.getElementById('gold').textContent=player.gold;
+
+  // ボスHPバー
+  if(currentBoss){document.getElementById('hpbar').innerHTML=currentBoss.name+" HP: "+currentBoss.hp;}else{document.getElementById('hpbar').innerHTML="";}
+}
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#77cc77";ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // 壁
+  ctx.fillStyle="#555";
+  walls.forEach(w=>ctx.fillRect(w.x,w.y,TILE,TILE));
+
+  // プレイヤー
+  ctx.fillStyle="#0f0";ctx.fillRect(player.x,player.y,TILE,TILE);
+
+  // 雑魚敵
+  enemies.forEach(e=>{if(e.alive){ctx.fillStyle=enemyColors[e.type].color;ctx.fillRect(e.x,e.y,TILE,TILE);}});
+
+  // 宝箱
+  chests.forEach(c=>{if(!c.taken){ctx.fillStyle="#ff0";ctx.fillRect(c.x,c.y,TILE,TILE);}});
+
+  // ダンジョン入り口
+  dungeonEntrances.forEach(d=>{if(!d.entered){ctx.fillStyle="#90f";ctx.fillRect(d.x,d.y,TILE,TILE);}});
+
+  // ボス描画
+  if(currentBoss&&currentBoss.alive){ctx.fillStyle="#f80";ctx.fillRect(currentBoss.x,currentBoss.y,TILE*2,TILE*2);}
+
+  // 剣攻撃エフェクト
+  if(swordAttack){ctx.fillStyle="#fff";ctx.fillRect(player.x+TILE,player.y,TILE,TILE);if(player.equip.sword){ctx.fillRect(player.x+TILE,player.y-TILE,TILE,TILE);ctx.fillRect(player.x+TILE,player.y+TILE,TILE,TILE);}}
+
+  // 矢描画
+  ctx.fillStyle="#f0f";
+  arrows.forEach(a=>ctx.fillRect(a.x,a.y,4,4));
+}
+
+loop();
+</script>
+</body>
+</html>// ストーリーボス攻撃
+function bossAttack(){
+  if(!currentBoss) return;
+  
+  // 炎カースガノンの炎攻撃
+  if(currentBoss.name=="炎カースガノン"){
+    currentBoss.timer++;
+    if(currentBoss.timer%120==0){ // 2秒ごとに炎生成
+      flames.push({x:currentBoss.x, y:currentBoss.y, timer:480}); // 8秒間残る
+    }
+  }
+  
+  // 水カースガノンの水爆弾
+  if(currentBoss.name=="水カースガノン"){
+    currentBoss.timer++;
+    if(currentBoss.timer%180==0){ // 3秒ごと投下
+      waterBombs.push({x:player.x, y:player.y, timer:60});
+    }
+  }
+
+  // ラスボス360°光ビーム
+  if(currentBoss.name=="ガノン王"){
+    currentBoss.timer++;
+    if(currentBoss.timer%600==0){ // 10秒ごと
+      lightBeams.push({angle:0});
+    }
+  }
+}
+
+// 特殊攻撃判定
+function checkSpecialAttacks(){
+  flames.forEach((f,i)=>{f.timer--;if(Math.abs(player.x-f.x)<TILE*2&&Math.abs(player.y-f.y)<TILE*2){player.hp-=currentBoss.atk;} if(f.timer<=0) flames.splice(i,1);});
+  waterBombs.forEach((w,i)=>{w.timer--;if(Math.abs(player.x-w.x)<TILE*2&&Math.abs(player.y-w.y)<TILE*2){player.hp-=currentBoss.atk;} if(w.timer<=0) waterBombs.splice(i,1);});
+  lightBeams.forEach((l,i)=>{
+    l.angle+=0.1;
+    let px=Math.cos(l.angle*6.28)*TILE*5+currentBoss.x;
+    let py=Math.sin(l.angle*6.28)*TILE*5+currentBoss.y;
+    if(Math.abs(player.x-px)<TILE && Math.abs(player.y-py)<TILE){player.stun=30;} 
+    if(l.angle>=6.28) lightBeams.splice(i,1);
+  });
+}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ゼルダの伝説〜ファースト オブ アドベンチャー〜</title>
+<style>
+body{margin:0;overflow:hidden;background:#000;font-family:sans-serif;}
+canvas{display:block;margin:0 auto;background:#77cc77;}
+#ui{position:absolute;top:10px;left:10px;color:white;}
+#hpbar{position:absolute;top:10px;left:200px;color:white;}
+</style>
+</head>
+<body>
+<div id="ui">
+HP: <span id="hp">20</span>/<span id="maxHp">20</span><br>
+G: <span id="gold">0</span><br>
+剣: <span id="swordEquip">なし</span>
+</div>
+<div id="hpbar"></div>
+<canvas id="game" width="512" height="512"></canvas>
+<script>
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+const TILE=16;
+
+let keys={},facing="right",arrows=[],flames=[],waterBombs=[],lightBeams=[];
+let player={x:16,y:16,hp:20,maxHp:20,gold:0,attack:4,equip:{sword:false},stun:0};
+let swordAttack=false,attackFrames=0,currentBoss=null;
+
+// マップ障害物
+let walls=[{x:64,y:64},{x:80,y:64},{x:96,y:64},{x:112,y:64}];
+
+// 雑魚敵
+const enemyColors={"red":{hp:10,atk:2,g:10,color:"#f00"},
+                   "blue":{hp:18,atk:3,g:25,color:"#00f"},
+                   "black":{hp:32,atk:5,g:50,color:"#000"},
+                   "white":{hp:57,atk:9,g:75,color:"#fff"}};
+let enemies=[{x:100,y:100,type:"red",hp:10,alive:true}];
+
+// 宝箱
+let chests=[{x:150,y:150,item:"光の剣",taken:false},{x:200,y:200,item:"回復薬",taken:false}];
+
+// ダンジョン入り口
+let dungeonEntrances=[{x:300,y:50,type:"dungeon",entered:false},{x:400,y:100,type:"story",entered:false},{x:500,y:500,type:"final",entered:false}];
+
+// ボス
+let bosses={"mid":{name:"イワロック",hp:250,atk:5,alive:true,x:250,y:250},
+            "story1":{name:"炎カースガノン",hp:500,atk:8,alive:true,x:250,y:250,timer:0},
+            "story2":{name:"水カースガノン",hp:650,atk:5,alive:true,x:250,y:250,timer:0},
+            "final":{name:"ガノン王",hp:1200,atk:9,alive:true,x:250,y:250,timer:0}};
+
+document.addEventListener('keydown',e=>{keys[e.key]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){if(e.key=="ArrowUp")facing="up";if(e.key=="ArrowDown")facing="down";if(e.key=="ArrowLeft")facing="left";if(e.key=="ArrowRight")facing="right";}});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+
+function loop(){update();draw();requestAnimationFrame(loop);}
+
+function collide(x,y){for(let w of walls){if(x==w.x&&y==w.y)return true;}return false;}
+
+function update(){
+  if(player.stun>0){player.stun--;return;} // 行動不能中
+  // 移動
+  let nx=player.x,ny=player.y;
+  if(keys['ArrowUp']) ny-=2;if(keys['ArrowDown']) ny+=2;if(keys['ArrowLeft']) nx-=2;if(keys['ArrowRight']) nx+=2;
+  if(!collide(nx,ny)){player.x=nx;player.y=ny;}
+
+  // 剣攻撃
+  if(keys['z']&&!swordAttack){
+    swordAttack=true;attackFrames=5;
+    let atkRange=[];
+    if(player.equip.sword){atkRange.push({x:player.x+TILE,y:player.y});atkRange.push({x:player.x+TILE,y:player.y-TILE});atkRange.push({x:player.x+TILE,y:player.y+TILE});}
+    else atkRange.push({x:player.x+TILE,y:player.y});
+    enemies.forEach(e=>{if(e.alive){for(let r of atkRange){if(Math.abs(e.x-r.x)<=0&&Math.abs(e.y-r.y)<=0){e.hp-=player.attack;if(e.hp<=0){e.alive=false;player.gold+=enemyColors[e.type].g;}}}}});
+    if(currentBoss&&currentBoss.alive){for(let r of atkRange){if(Math.abs(currentBoss.x-r.x)<=TILE*2&&Math.abs(currentBoss.y-r.y)<=TILE*2){currentBoss.hp-=player.attack;if(currentBoss.hp<=0){currentBoss.alive=false;alert(currentBoss.name+"を倒した！");currentBoss=null;}}}}
+  }
+  if(swordAttack){attackFrames--;if(attackFrames<=0)swordAttack=false;}
+
+  // 弓攻撃
+  if(keys['x']){if(arrows.length<5){let dx=0,dy=0;if(facing=="up")dy=-4;if(facing=="down")dy=4;if(facing=="left")dx=-4;if(facing=="right")dx=4;arrows.push({x:player.x,y:player.y,dx:dx,dy:dy});}keys['x']=false;}
+
+  // 矢判定
+  arrows.forEach((a,i)=>{a.x+=a.dx;a.y+=a.dy;if(a.x<0||a.y<0||a.x>512||a.y>512){arrows.splice(i,1);return;}
+    enemies.forEach(e=>{if(e.alive&&Math.abs(a.x-e.x)<TILE&&Math.abs(a.y-e.y)<TILE){e.hp-=player.attack;if(e.hp<=0){e.alive=false;player.gold+=enemyColors[e.type].g;}arrows.splice(i,1);}});
+    if(currentBoss&&currentBoss.alive&&Math.abs(a.x-currentBoss.x)<TILE*2&&Math.abs(a.y-currentBoss.y)<TILE*2){currentBoss.hp-=player.attack;if(currentBoss.hp<=0){currentBoss.alive=false;alert(currentBoss.name+"を倒した！");currentBoss=null;}arrows.splice(i,1);}});
+
+  // 宝箱取得
+  chests.forEach(c=>{if(!c.taken&&Math.abs(player.x-c.x)<=16&&Math.abs(player.y-c.y)<=16&&keys['c']){c.taken=true;if(c.item=="回復薬")player.hp=Math.min(player.hp+10,player.maxHp);if(c.item=="光の剣"){player.equip.sword=true;document.getElementById('swordEquip').textContent="装備中";}alert(c.item+"を手に入れた！");}});
+
+  // ダンジョン入場
+  dungeonEntrances.forEach(d=>{if(!d.entered&&Math.abs(player.x-d.x)<=16&&Math.abs(player.y-d.y)<=16&&keys['c']){d.entered=true;if(d.type=="dungeon")currentBoss={...bosses.mid};if(d.type=="story")currentBoss={...bosses.story1};if(d.type=="final")currentBoss={...bosses.final};alert("ダンジョンに入った！");}});
+
+  // ボス特殊攻撃
+  if(currentBoss&&currentBoss.alive){
+    // 炎攻撃例
+    if(currentBoss.name=="炎カースガノン"){
+      currentBoss.timer++;if(currentBoss.timer%120==0){flames.push({x:currentBoss.x,y:currentBoss.y,timer:480});}
+    }
+    // ラスボス光ビーム例
+    if(currentBoss.name=="ガノン王"){
+      currentBoss.timer++;if(currentBoss.timer%600==0){lightBeams.push({angle:0});}
+    }
+  }
+
+  // 特殊攻撃判定
+  flames.forEach((f,i)=>{f.timer--;if(Math.abs(player.x-f.x)<TILE*2&&Math.abs(player.y-f.y)<TILE*2){player.hp-=currentBoss.atk;}if(f.timer<=0) flames.splice(i,1);});
+  lightBeams.forEach((l,i)=>{l.angle+=0.1;let px=Math.cos(l.angle*6.28)*TILE*5+currentBoss.x;let py=Math.sin(l.angle*6.28)*TILE*5+currentBoss.y;if(Math.abs(player.x-px)<TILE&&Math.abs(player.y-py)<TILE){player.stun=30;} if(l.angle>=6.28) lightBeams.splice(i,1);});
+
+  // UI更新
+  document.getElementById('hp').textContent=player.hp;
+  document.getElementById('maxHp').textContent=player.maxHp;
+  document.getElementById('gold').textContent=player.gold;
+  document.getElementById('hpbar').innerHTML=currentBoss?currentBoss.name+" HP: "+currentBoss.hp:"";
+}
+
+function draw(){
+  ctx.clearRect(0,0,512,512);ctx.fillStyle="#77cc77";ctx.fillRect(0,0,512,512);
+  walls.forEach(w=>{ctx.fillStyle="#555";ctx.fillRect(w.x,w.y,TILE,TILE);});
+  ctx.fillStyle="#0f0";ctx.fillRect(player.x,player.y,TILE,TILE);
+  enemies.forEach(e=>{if(e.alive){ctx.fillStyle=enemyColors[e.type].color;ctx.fillRect(e.x,e.y,TILE,TILE);}});
+  chests.forEach(c=>{if(!c.taken){ctx.fillStyle="#ff0";ctx.fillRect(c.x,c.y,TILE,TILE);}});
+  dungeonEntrances.forEach(d=>{if(!d.entered){ctx.fillStyle="#90f";ctx.fillRect(d.x,d.y,TILE,TILE);}});
+  if(currentBoss&&currentBoss.alive){ctx.fillStyle="#f80";ctx.fillRect(currentBoss.x,currentBoss.y,TILE*2,TILE*2);}
+  if(swordAttack){ctx.fillStyle="#fff";ctx.fillRect(player.x+TILE,player.y,TILE,TILE);if(player.equip.sword){ctx.fillRect(player.x+TILE,player.y-TILE,TILE,TILE);ctx.fillRect(player.x+TILE,player.y+TILE,TILE,TILE);}}
+  ctx.fillStyle="#f0f";arrows.forEach(a=>ctx.fillRect(a.x,a.y,4,4));
+  ctx.fillStyle="#f80";flames.forEach(f=>ctx.fillRect(f.x,f.y,TILE,TILE));
+  ctx.fillStyle="#0ff";lightBeams.forEach(l=>{let px=Math.cos(l.angle*6.28)*TILE*5+currentBoss.x;let py=Math.sin(l.angle*6.28)*TILE*5+currentBoss.y;ctx.fillRect(px,py,4,4);});
+}
+
+loop();
+</script>
+</body>
+</html>
